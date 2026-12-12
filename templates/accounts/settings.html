@@ -1,0 +1,71 @@
+{% extends "base_app.html" %}
+
+{% block title %}Settings — PrepWise AI{% endblock %}
+{% block page_title %}Account &amp; Preparation Settings{% endblock %}
+
+{% block app_content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="pw-panel h-100">
+      <div class="pw-panel-header">
+        <h2 class="h6 mb-0">Preparation Preferences</h2>
+      </div>
+      <div class="pw-panel-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="preferences">
+
+          <div class="mb-3">
+            <label for="{{ pref_form.target_role.id_for_label }}" class="form-label">Default target role</label>
+            {{ pref_form.target_role }}
+          </div>
+          <div class="mb-3">
+            <label for="{{ pref_form.experience_level.id_for_label }}" class="form-label">Experience level</label>
+            {{ pref_form.experience_level }}
+          </div>
+          <div class="mb-3">
+            <label for="{{ pref_form.preferred_category.id_for_label }}" class="form-label">Default interview track</label>
+            {{ pref_form.preferred_category }}
+          </div>
+          <div class="mb-4">
+            <label for="{{ pref_form.daily_question_goal.id_for_label }}" class="form-label">Daily question goal</label>
+            {{ pref_form.daily_question_goal }}
+          </div>
+
+          <button type="submit" class="btn btn-pw-primary">Update Preferences</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="pw-panel h-100">
+      <div class="pw-panel-header">
+        <h2 class="h6 mb-0">Change Password</h2>
+      </div>
+      <div class="pw-panel-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="password">
+
+          {% if password_form.non_field_errors %}
+            <div class="alert alert-danger py-2 px-3 small">{{ password_form.non_field_errors }}</div>
+          {% endif %}
+
+          {% for field in password_form %}
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          <button type="submit" class="btn btn-pw-secondary">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

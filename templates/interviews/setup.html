@@ -1,0 +1,74 @@
+{% extends "base_app.html" %}
+
+{% block title %}Start Mock Interview — PrepWise AI{% endblock %}
+{% block page_title %}New Mock Interview{% endblock %}
+
+{% block app_content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="pw-panel">
+      <div class="pw-panel-header">
+        <div>
+          <h1 class="h5 mb-0">Configure Your Interview Session</h1>
+          <div class="text-secondary small">Select your target role, track, difficulty, and number of questions.</div>
+        </div>
+        <span class="pw-badge pw-badge-neutral">{{ total_bank_questions }} questions in bank</span>
+      </div>
+      <div class="pw-panel-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="{{ form.job_role.id_for_label }}" class="form-label">Target job role</label>
+              {{ form.job_role }}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.category.id_for_label }}" class="form-label">Interview category</label>
+              {{ form.category }}
+            </div>
+            <div class="col-md-4">
+              <label for="{{ form.difficulty.id_for_label }}" class="form-label">Difficulty</label>
+              {{ form.difficulty }}
+            </div>
+            <div class="col-md-4">
+              <label for="{{ form.total_questions.id_for_label }}" class="form-label">Question count</label>
+              {{ form.total_questions }}
+            </div>
+            <div class="col-md-4">
+              <label for="{{ form.experience_level.id_for_label }}" class="form-label">Experience level</label>
+              {{ form.experience_level }}
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+            <a href="{% url 'interviews:dashboard' %}" class="btn btn-pw-secondary">Cancel</a>
+            <button type="submit" class="btn btn-pw-primary px-4">
+              <i class="bi bi-play-fill me-1"></i>Start Interview Workspace
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="pw-panel">
+      <div class="pw-panel-header">
+        <h2 class="h6 mb-0">How Evaluation Works</h2>
+      </div>
+      <div class="pw-panel-body small text-secondary">
+        <p class="mb-2">Your written answers are analyzed locally using NLTK and Scikit-learn:</p>
+        <ul class="ps-3 mb-3">
+          <li class="mb-1"><strong class="text-dark">40% Concept Coverage:</strong> Presence of expected core ideas.</li>
+          <li class="mb-1"><strong class="text-dark">30% Textual Similarity:</strong> TF-IDF + cosine similarity to reference phrasing.</li>
+          <li class="mb-1"><strong class="text-dark">20% Completeness:</strong> Conceptual breadth without rewarding filler.</li>
+          <li><strong class="text-dark">10% Keyword Coverage:</strong> Relevant domain terminology match.</li>
+        </ul>
+        <div class="p-2 rounded border" style="background-color: var(--pw-bg); font-size: 0.78rem;">
+          Note: Automated scores provide structured practice guidance and are not a formal hiring assessment.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

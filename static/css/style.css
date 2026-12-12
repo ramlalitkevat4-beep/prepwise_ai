@@ -1,0 +1,390 @@
+:root {
+  --pw-bg: #F7F8FC;
+  --pw-surface: #FFFFFF;
+  --pw-surface-subtle: #F9FAFD;
+  --pw-text: #172033;
+  --pw-text-secondary: #64748B;
+  --pw-brand: #3657D6;
+  --pw-brand-hover: #2B46B5;
+  --pw-brand-soft: #EEF2FF;
+  --pw-navy: #172554;
+  --pw-accent: #8B7CF6;
+  --pw-accent-soft: #F3F0FF;
+  --pw-success: #168A65;
+  --pw-success-soft: #ECFDF5;
+  --pw-warning: #D99A32;
+  --pw-warning-soft: #FFFBEB;
+  --pw-danger: #D85B65;
+  --pw-danger-soft: #FEF2F2;
+  --pw-border: #E6EAF1;
+  --pw-shadow-xs: 0 1px 2px rgba(23, 32, 51, 0.04);
+  --pw-shadow-sm: 0 4px 12px rgba(23, 32, 51, 0.05);
+  --pw-radius-sm: 6px;
+  --pw-radius-md: 10px;
+  --pw-radius-lg: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--pw-bg);
+  color: var(--pw-text);
+  line-height: 1.6;
+  font-size: 0.95rem;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6,
+.pw-heading {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  color: var(--pw-text);
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+a {
+  color: var(--pw-brand);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--pw-brand-hover);
+}
+
+/* Brand Mark */
+.pw-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--pw-navy);
+  letter-spacing: -0.02em;
+}
+
+.pw-brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background-color: var(--pw-brand);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+/* Buttons */
+.btn-pw-primary {
+  background-color: var(--pw-brand);
+  border: 1px solid var(--pw-brand);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--pw-radius-sm);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-pw-primary:hover,
+.btn-pw-primary:focus {
+  background-color: var(--pw-brand-hover);
+  border-color: var(--pw-brand-hover);
+  color: #FFFFFF;
+}
+
+.btn-pw-secondary {
+  background-color: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  color: var(--pw-text);
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--pw-radius-sm);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-pw-secondary:hover,
+.btn-pw-secondary:focus {
+  background-color: var(--pw-surface-subtle);
+  border-color: #CBD5E1;
+  color: var(--pw-text);
+}
+
+.btn-pw-danger-outline {
+  background-color: transparent;
+  border: 1px solid #F3D0D3;
+  color: var(--pw-danger);
+  font-weight: 500;
+  font-size: 0.825rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--pw-radius-sm);
+}
+
+.btn-pw-danger-outline:hover {
+  background-color: var(--pw-danger-soft);
+  border-color: var(--pw-danger);
+  color: var(--pw-danger);
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-sm);
+  padding: 0.58rem 0.85rem;
+  font-size: 0.9rem;
+  color: var(--pw-text);
+  background-color: var(--pw-surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--pw-brand);
+  box-shadow: 0 0 0 3px rgba(54, 87, 214, 0.12);
+}
+
+.form-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--pw-text);
+  margin-bottom: 0.35rem;
+}
+
+/* Public Navbar */
+.pw-public-nav {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--pw-border);
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.pw-public-nav .nav-link {
+  color: var(--pw-text-secondary);
+  font-weight: 500;
+  font-size: 0.88rem;
+  padding: 0.5rem 0.85rem;
+}
+
+.pw-public-nav .nav-link:hover {
+  color: var(--pw-text);
+}
+
+/* Hero Section */
+.pw-hero {
+  background-color: var(--pw-surface);
+  border-bottom: 1px solid var(--pw-border);
+  padding: 4.5rem 0 4rem;
+}
+
+.pw-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pw-brand);
+  background-color: var(--pw-brand-soft);
+  border: 1px solid #DCE4FF;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 1.15rem;
+}
+
+.pw-hero-title {
+  font-size: clamp(2.1rem, 3.8vw, 3rem);
+  line-height: 1.14;
+  color: var(--pw-navy);
+  margin-bottom: 1.1rem;
+}
+
+.pw-hero-subtitle {
+  font-size: 1.05rem;
+  color: var(--pw-text-secondary);
+  max-width: 520px;
+  margin-bottom: 1.75rem;
+}
+
+/* CSS Product Preview Panel */
+.pw-preview-frame {
+  background-color: var(--pw-bg);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-lg);
+  box-shadow: var(--pw-shadow-sm);
+  overflow: hidden;
+}
+
+.pw-preview-topbar {
+  background-color: var(--pw-surface);
+  border-bottom: 1px solid var(--pw-border);
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--pw-text-secondary);
+}
+
+.pw-preview-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.pw-preview-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #CBD5E1;
+}
+
+.pw-preview-body {
+  padding: 1.15rem;
+}
+
+.pw-preview-surface {
+  background-color: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-md);
+  padding: 1rem;
+}
+
+/* Section Helpers */
+.pw-section {
+  padding: 4.25rem 0;
+}
+
+.pw-section-white {
+  background-color: var(--pw-surface);
+  border-top: 1px solid var(--pw-border);
+  border-bottom: 1px solid var(--pw-border);
+}
+
+.pw-section-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pw-brand);
+  margin-bottom: 0.5rem;
+}
+
+.pw-section-title {
+  font-size: 1.75rem;
+  color: var(--pw-navy);
+  margin-bottom: 0.65rem;
+}
+
+.pw-feature-row {
+  border-top: 1px solid var(--pw-border);
+  padding-top: 1.25rem;
+}
+
+.pw-category-item {
+  background-color: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-md);
+  padding: 1.15rem 1.25rem;
+  transition: border-color 0.15s ease;
+}
+
+.pw-category-item:hover {
+  border-color: #C7D2FE;
+}
+
+/* CTA & Footer */
+.pw-cta-band {
+  background-color: var(--pw-navy);
+  color: #FFFFFF;
+  padding: 3.75rem 0;
+}
+
+.pw-cta-band h2 {
+  color: #FFFFFF;
+}
+
+.pw-footer {
+  background-color: var(--pw-surface);
+  border-top: 1px solid var(--pw-border);
+  padding: 2.5rem 0;
+  color: var(--pw-text-secondary);
+  font-size: 0.85rem;
+}
+
+/* Auth Shell */
+.pw-auth-wrapper {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  padding: 2.5rem 0;
+}
+
+.pw-auth-panel {
+  background-color: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-lg);
+  box-shadow: var(--pw-shadow-xs);
+  padding: 2.25rem;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.pw-onboarding-panel {
+  max-width: 680px;
+}
+
+/* Badges */
+.pw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.22rem 0.58rem;
+  border-radius: 6px;
+  line-height: 1.3;
+}
+
+.pw-badge-brand {
+  background-color: var(--pw-brand-soft);
+  color: var(--pw-brand);
+}
+
+.pw-badge-success {
+  background-color: var(--pw-success-soft);
+  color: var(--pw-success);
+}
+
+.pw-badge-warning {
+  background-color: var(--pw-warning-soft);
+  color: #A66E14;
+}
+
+.pw-badge-danger {
+  background-color: var(--pw-danger-soft);
+  color: var(--pw-danger);
+}
+
+.pw-badge-neutral {
+  background-color: #F1F5F9;
+  color: var(--pw-text-secondary);
+}
+
+.pw-badge-accent {
+  background-color: var(--pw-accent-soft);
+  color: #6453DC;
+}

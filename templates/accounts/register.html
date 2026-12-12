@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — PrepWise AI{% endblock %}
+
+{% block body %}
+<nav class="navbar pw-public-nav">
+  <div class="container">
+    <a class="navbar-brand pw-brand-mark" href="{% url 'landing' %}">
+      <span class="pw-brand-icon"><i class="bi bi-layers"></i></span>
+      <span>PrepWise AI</span>
+    </a>
+    <div class="d-flex align-items-center gap-2">
+      <span class="text-secondary small d-none d-sm-inline">Already have an account?</span>
+      <a href="{% url 'accounts:login' %}" class="btn btn-pw-secondary btn-sm">Login</a>
+    </div>
+  </div>
+</nav>
+
+<div class="pw-auth-wrapper">
+  <div class="container">
+    <div class="pw-auth-panel">
+      <div class="mb-4">
+        <h1 class="h4 mb-1">Create your account</h1>
+        <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+          Start practicing technical and HR interviews with structured NLP evaluation.
+        </p>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 px-3 small">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label for="{{ form.full_name.id_for_label }}" class="form-label">Full name</label>
+          {{ form.full_name }}
+          {% if form.full_name.errors %}
+            <div class="text-danger small mt-1">{{ form.full_name.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            <div class="text-danger small mt-1">{{ form.username.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.email.id_for_label }}" class="form-label">Email address</label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}
+            <div class="text-danger small mt-1">{{ form.password1.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}
+            <div class="text-danger small mt-1">{{ form.password2.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-pw-primary w-100 py-2">Create Account</button>
+      </form>
+
+      <div class="text-center mt-3 text-secondary" style="font-size: 0.84rem;">
+        Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold">Sign in here</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

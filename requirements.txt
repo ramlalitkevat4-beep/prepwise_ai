@@ -1,0 +1,6 @@
+Django>=5.1,<6.0
+nltk>=3.9
+scikit-learn>=1.5
+pandas>=2.2
+numpy>=2.0
+python-dotenv>=1.0

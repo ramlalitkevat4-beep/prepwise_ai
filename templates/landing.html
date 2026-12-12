@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}PrepWise AI — Prepare Smarter. Interview Better.{% endblock %}
+
+{% block body %}
+<nav class="navbar navbar-expand-lg pw-public-nav">
+  <div class="container">
+    <a class="navbar-brand pw-brand-mark" href="{% url 'landing' %}">
+      <span class="pw-brand-icon"><i class="bi bi-layers"></i></span>
+      <span>PrepWise AI</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="publicNavbar">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+        <li class="nav-item"><a class="nav-link" href="#categories">Interview Categories</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        {% if user.is_authenticated %}
+          <a href="{% url 'interviews:dashboard' %}" class="btn btn-pw-primary">Go to Dashboard</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-pw-secondary">Login</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-pw-primary">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<section id="home" class="pw-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="pw-hero-eyebrow">
+          <i class="bi bi-cpu"></i>
+          <span>NLP &amp; Machine Learning Practice Platform</span>
+        </div>
+        <h1 class="pw-hero-title">Prepare Smarter. Interview Better.</h1>
+        <p class="pw-hero-subtitle">
+          Practice real interview questions, improve your answers, and build the confidence to succeed in your next opportunity.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          {% if user.is_authenticated %}
+            <a href="{% url 'interviews:setup' %}" class="btn btn-pw-primary px-4 py-2">Start Practicing</a>
+          {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-pw-primary px-4 py-2">Start Practicing</a>
+          {% endif %}
+          <a href="#features" class="btn btn-pw-secondary px-4 py-2">Explore Features</a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 text-secondary" style="font-size: 0.84rem;">
+          <span><i class="bi bi-check2-circle text-success me-1"></i>{{ question_count }} curated questions</span>
+          <span><i class="bi bi-check2-circle text-success me-1"></i>TF-IDF &amp; Concept Coverage</span>
+          <span><i class="bi bi-check2-circle text-success me-1"></i>100% local &amp; private</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="pw-preview-frame" aria-label="PrepWise Evaluation Workspace Preview">
+          <div class="pw-preview-topbar">
+            <div class="pw-preview-dots"><span></span><span></span><span></span></div>
+            <span>Evaluation Report · Python Developer</span>
+            <span class="pw-badge pw-badge-success">Completed</span>
+          </div>
+          <div class="pw-preview-body">
+            <div class="pw-preview-surface mb-3">
+              <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                <div>
+                  <div class="text-secondary" style="font-size: 0.74rem; font-weight: 600;">SAMPLE QUESTION · PYTHON OOP</div>
+                  <div class="fw-semibold" style="font-size: 0.94rem;">What is inheritance in Python?</div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold" style="font-size: 1.25rem; color: var(--pw-brand);">78.5%</div>
+                  <div class="text-secondary" style="font-size: 0.72rem;">Answer Score</div>
+                </div>
+              </div>
+              <div class="p-2 rounded mb-2" style="background-color: var(--pw-bg); font-size: 0.82rem; color: var(--pw-text-secondary);">
+                "Inheritance allows a child class to reuse methods and attributes from a parent class, promoting code reusability."
+              </div>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="pw-badge pw-badge-success"><i class="bi bi-check"></i>code reusability</span>
+                <span class="pw-badge pw-badge-success"><i class="bi bi-check"></i>parent class</span>
+                <span class="pw-badge pw-badge-success"><i class="bi bi-check"></i>child class</span>
+                <span class="pw-badge pw-badge-warning"><i class="bi bi-exclamation-circle"></i>inheriting attributes</span>
+              </div>
+              <div class="row g-2 pt-2 border-top" style="font-size: 0.76rem;">
+                <div class="col-4">
+                  <div class="text-secondary">Concept Coverage</div>
+                  <div class="fw-semibold">80% (40% wt)</div>
+                </div>
+                <div class="col-4">
+                  <div class="text-secondary">TF-IDF Similarity</div>
+                  <div class="fw-semibold">68% (30% wt)</div>
+                </div>
+                <div class="col-4">
+                  <div class="text-secondary">Completeness</div>
+                  <div class="fw-semibold">84% (20% wt)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pw-preview-surface d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold" style="font-size: 0.84rem;">Personalized Next Recommendation</div>
+                <div class="text-secondary" style="font-size: 0.76rem;">Focus on Python OOP &amp; Exception Handling · Medium difficulty</div>
+              </div>
+              <span class="pw-badge pw-badge-brand">Ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="pw-section">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-lg-7">
+        <div class="pw-section-label">Platform Benefits</div>
+        <h2 class="pw-section-title">Structured interview practice built on transparent evaluation</h2>
+        <p class="text-secondary mb-0">
+          Every feature is designed to turn passive reading into active recall and measurable improvement.
+        </p>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+      <div class="col-md-4">
+        <div class="pw-feature-row">
+          <div class="text-primary mb-2"><i class="bi bi-sliders2 fs-5"></i></div>
+          <h3 class="h6 fw-bold">Role-Targeted Mock Sessions</h3>
+          <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+            Configure sessions by job role, category, difficulty, and question count—from quick 5-question drills to 15-question mocks.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="pw-feature-row">
+          <div class="text-primary mb-2"><i class="bi bi-search fs-5"></i></div>
+          <h3 class="h6 fw-bold">Explainable NLP Answer Analysis</h3>
+          <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+            Evaluates your written answers using NLTK preprocessing, TF-IDF cosine similarity, and expected concept coverage with no black-box scoring.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="pw-feature-row">
+          <div class="text-primary mb-2"><i class="bi bi-compass fs-5"></i></div>
+          <h3 class="h6 fw-bold">Adaptive Recommendations</h3>
+          <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+            Tracks missing concepts and weak categories across past sessions to surface the exact topics and difficulty you should practice next.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="pw-section pw-section-white">
+  <div class="container">
+    <div class="pw-section-label">How It Works</div>
+    <h2 class="pw-section-title mb-4">Three focused steps from setup to feedback</h2>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="pw-panel h-100">
+          <div class="pw-panel-body">
+            <span class="pw-badge pw-badge-brand mb-3">Step 01</span>
+            <h3 class="h6 fw-bold">Configure your interview</h3>
+            <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+              Select your target role (e.g., Python Developer, Data Analyst, HR), interview track, difficulty level, and session length.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="pw-panel h-100">
+          <div class="pw-panel-body">
+            <span class="pw-badge pw-badge-brand mb-3">Step 02</span>
+            <h3 class="h6 fw-bold">Answer in a clean workspace</h3>
+            <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+              Move step by step through questions, save drafts anytime, jump between questions, and review completeness before submitting.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="pw-panel h-100">
+          <div class="pw-panel-body">
+            <span class="pw-badge pw-badge-brand mb-3">Step 03</span>
+            <h3 class="h6 fw-bold">Inspect concept gaps &amp; analytics</h3>
+            <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+              Review matched concepts, missing concepts, reference answers, and longitudinal Chart.js progress across categories.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="categories" class="pw-section">
+  <div class="container">
+    <div class="row align-items-end mb-4">
+      <div class="col-md-8">
+        <div class="pw-section-label">Interview Categories</div>
+        <h2 class="pw-section-title mb-1">Technical, database, ML, HR, and STAR behavioral tracks</h2>
+        <p class="text-secondary mb-0">Built around real core concepts interviewers check across engineering and analyst roles.</p>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      {% for cat in categories %}
+      <div class="col-md-6 col-lg-4">
+        <div class="pw-category-item h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <h3 class="h6 fw-bold mb-0">{{ cat.name }}</h3>
+            <i class="bi bi-arrow-right text-secondary"></i>
+          </div>
+          <p class="text-secondary mb-0" style="font-size: 0.85rem;">{{ cat.topics }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="pw-section pw-section-white">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <div class="pw-section-label">Performance Analytics &amp; Why PrepWise AI</div>
+        <h2 class="pw-section-title">Clear metrics instead of vague guesswork</h2>
+        <p class="text-secondary mb-3">
+          PrepWise AI decomposes every answer score into four visible components: Concept Coverage (40%), TF-IDF Textual Similarity (30%), Answer Completeness (20%), and Relevant Keyword Coverage (10%).
+        </p>
+        <ul class="list-unstyled text-secondary mb-0" style="font-size: 0.9rem;">
+          <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Tracks score trends over time and category-wise averages</li>
+          <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Highlights recurring missing concepts to guide revision</li>
+          <li><i class="bi bi-check2 text-success me-2"></i>Stores every session privately in your account history</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        <div class="pw-panel">
+          <div class="pw-panel-header">
+            <span class="fw-semibold" style="font-size: 0.88rem;">Transparent Scoring Formula</span>
+            <span class="pw-badge pw-badge-neutral">0 – 100 Scale</span>
+          </div>
+          <div class="pw-panel-body">
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1"><span>Concept Coverage</span><span class="fw-semibold">40%</span></div>
+              <div class="pw-progress"><div class="pw-progress-bar" style="width: 40%;"></div></div>
+            </div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1"><span>TF-IDF Cosine Similarity</span><span class="fw-semibold">30%</span></div>
+              <div class="pw-progress"><div class="pw-progress-bar" style="width: 30%; background-color: var(--pw-accent);"></div></div>
+            </div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1"><span>Answer Completeness</span><span class="fw-semibold">20%</span></div>
+              <div class="pw-progress"><div class="pw-progress-bar" style="width: 20%; background-color: var(--pw-success);"></div></div>
+            </div>
+            <div>
+              <div class="d-flex justify-content-between small mb-1"><span>Relevant Keyword Coverage</span><span class="fw-semibold">10%</span></div>
+              <div class="pw-progress"><div class="pw-progress-bar" style="width: 10%; background-color: var(--pw-warning);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pw-cta-band">
+  <div class="container text-center">
+    <h2 class="mb-2">Ready to run your next mock interview?</h2>
+    <p class="mb-4" style="color: #CBD5E1; max-width: 540px; margin: 0 auto;">
+      Create an account, set your target job role, and get structured feedback on your technical and behavioral answers.
+    </p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'interviews:setup' %}" class="btn btn-light fw-semibold px-4 py-2">Start a Mock Session</a>
+    {% else %}
+      <a href="{% url 'accounts:register' %}" class="btn btn-light fw-semibold px-4 py-2">Create Free Account</a>
+    {% endif %}
+  </div>
+</section>
+
+<footer class="pw-footer">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div class="pw-brand-mark">
+        <span class="pw-brand-icon" style="width: 24px; height: 24px; font-size: 0.78rem;"><i class="bi bi-layers"></i></span>
+        <span style="font-size: 0.95rem;">PrepWise AI</span>
+      </div>
+      <div>Smart Interview Preparation &amp; NLP Answer Evaluation Platform</div>
+      <div>Built with Django, NLTK &amp; Scikit-learn</div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

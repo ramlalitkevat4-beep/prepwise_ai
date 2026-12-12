@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="pw-app-shell">
+  <div id="sidebarBackdrop" class="pw-sidebar-backdrop"></div>
+
+  <aside id="appSidebar" class="pw-sidebar" aria-label="Primary Navigation">
+    <div class="pw-sidebar-header">
+      <a href="{% url 'landing' %}" class="pw-brand-mark">
+        <span class="pw-brand-icon"><i class="bi bi-layers"></i></span>
+        <span>PrepWise AI</span>
+      </a>
+    </div>
+
+    <nav class="pw-sidebar-nav">
+      <div class="pw-nav-group-label">Workspace</div>
+      <a href="{% url 'interviews:dashboard' %}"
+         class="pw-sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-grid"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="{% url 'interviews:setup' %}"
+         class="pw-sidebar-link {% if request.resolver_match.url_name == 'setup' or request.resolver_match.url_name == 'workspace' or request.resolver_match.url_name == 'review' %}active{% endif %}">
+        <i class="bi bi-play-circle"></i>
+        <span>Start Interview</span>
+      </a>
+      <a href="{% url 'interviews:question_bank' %}"
+         class="pw-sidebar-link {% if request.resolver_match.url_name == 'question_bank' or request.resolver_match.url_name == 'question_detail' %}active{% endif %}">
+        <i class="bi bi-journal-text"></i>
+        <span>Question Bank</span>
+      </a>
+
+      <div class="pw-nav-group-label mt-3">Insights</div>
+      <a href="{% url 'interviews:analytics' %}"
+         class="pw-sidebar-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Performance Analytics</span>
+      </a>
+      <a href="{% url 'interviews:history' %}"
+         class="pw-sidebar-link {% if request.resolver_match.url_name == 'history' or request.resolver_match.url_name == 'report' %}active{% endif %}">
+        <i class="bi bi-clock-history"></i>
+        <span>Interview History</span>
+      </a>
+
+      <div class="pw-nav-group-label mt-3">Account</div>
+      <a href="{% url 'accounts:profile' %}"
+         class="pw-sidebar-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+        <i class="bi bi-person"></i>
+        <span>Profile</span>
+      </a>
+      <a href="{% url 'accounts:settings' %}"
+         class="pw-sidebar-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+        <i class="bi bi-sliders"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="pw-sidebar-footer">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="text-truncate">
+          <div class="fw-semibold text-truncate" style="font-size: 0.84rem;">
+            {{ request.user.profile.display_name|default:request.user.username }}
+          </div>
+          <div class="text-secondary text-truncate" style="font-size: 0.74rem;">
+            {{ request.user.profile.target_role|default:"Candidate" }}
+          </div>
+        </div>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-pw-secondary" title="Sign out" aria-label="Sign out">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <div class="pw-main-column">
+    <header class="pw-topbar">
+      <div class="d-flex align-items-center gap-2">
+        <button id="sidebarToggleBtn" type="button" class="btn btn-pw-secondary btn-sm d-lg-none" aria-label="Open menu">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="fw-semibold" style="font-size: 0.92rem;">
+          {% block page_title %}Workspace{% endblock %}
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        {% block topbar_actions %}
+        <a href="{% url 'interviews:setup' %}" class="btn btn-pw-primary btn-sm">
+          <i class="bi bi-plus-lg me-1"></i>New Interview
+        </a>
+        {% endblock %}
+      </div>
+    </header>
+
+    <main class="pw-content-area">
+      {% if messages %}
+        <div class="mb-3">
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'debug' %}secondary{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show py-2 px-3 pw-auto-dismiss" role="alert" style="font-size: 0.875rem;">
+              {{ message }}
+              <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close" style="padding: 0.75rem;"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block app_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

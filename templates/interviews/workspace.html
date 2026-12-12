@@ -1,0 +1,135 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Question {{ current_order }} of {{ total }} — PrepWise AI{% endblock %}
+{% block page_title %}Mock Interview Workspace{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'interviews:review' session.id %}" class="btn btn-pw-secondary btn-sm">
+    Review &amp; Submit
+  </a>
+{% endblock %}
+
+{% block app_content %}
+<div class="pw-panel mb-4">
+  <div class="pw-panel-body py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="pw-badge pw-badge-brand">{{ session.job_role }}</span>
+        <span class="pw-badge pw-badge-neutral">{{ session.category }}</span>
+        <span class="pw-badge pw-badge-neutral">{{ session.difficulty }}</span>
+      </div>
+      <div class="small text-secondary">
+        Question <strong class="text-dark">{{ current_order }}</strong> of <strong class="text-dark">{{ total }}</strong> ·
+        Answered: <strong id="workspaceAnsweredCount" class="text-dark">{{ answered_count }}</strong>/{{ total }}
+      </div>
+    </div>
+    <div class="pw-progress">
+      <div class="pw-progress-bar" style="width: {{ progress_pct }}%;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="pw-workspace-grid">
+  <aside class="pw-panel">
+    <div class="pw-panel-header">
+      <span class="fw-semibold small">Question Navigator</span>
+    </div>
+    <div class="pw-panel-body">
+      <div class="pw-q-nav-grid mb-3">
+        {% for ans in answers %}
+          <a href="{% url 'interviews:workspace' session.id %}?q={{ ans.question_order }}"
+             class="pw-q-pill {% if ans.question_order == current_order %}current{% elif ans.user_answer %}answered{% endif %}"
+             title="Question {{ ans.question_order }}">
+            {{ ans.question_order }}
+          </a>
+        {% endfor %}
+      </div>
+      <div class="small text-secondary d-flex flex-column gap-1">
+        <div><span class="pw-badge pw-badge-brand me-1">Current</span> Active question</div>
+        <div><span class="pw-badge pw-badge-success me-1">Saved</span> Answer recorded</div>
+      </div>
+      <hr class="my-3">
+      <a href="{% url 'interviews:review' session.id %}" class="btn btn-pw-primary btn-sm w-100">
+        Review All Answers
+      </a>
+    </div>
+  </aside>
+
+  <section class="pw-panel">
+    <div class="pw-panel-header">
+      <div class="d-flex align-items-center gap-2">
+        <span class="fw-semibold">Question {{ current_order }}</span>
+        <span class="pw-badge pw-badge-neutral">{{ current_answer.question.category }}</span>
+        <span class="pw-badge pw-badge-neutral">{{ current_answer.question.difficulty }}</span>
+      </div>
+      {% if current_answer.user_answer %}
+        <span id="saveStatusBadge" class="pw-badge pw-badge-success">Saved</span>
+      {% else %}
+        <span id="saveStatusBadge" class="pw-badge pw-badge-neutral">Not answered yet</span>
+      {% endif %}
+    </div>
+
+    <div class="pw-panel-body">
+      <h1 class="h5 mb-3" style="line-height: 1.45;">
+        {{ current_answer.question.question_text }}
+      </h1>
+
+      {% if current_answer.question.relevant_skills %}
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          {% for skill in current_answer.question.relevant_skills %}
+            <span class="pw-badge pw-badge-accent">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form id="workspaceForm" method="post" action="{% url 'interviews:workspace' session.id %}?q={{ current_order }}">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label for="userAnswerInput" class="form-label">Your Answer</label>
+          <textarea
+            id="userAnswerInput"
+            name="user_answer"
+            class="form-control pw-answer-textarea"
+            placeholder="Write a clear, structured explanation covering key concepts, reasoning, and examples..."
+          >{{ current_answer.user_answer }}</textarea>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center small text-secondary mb-4">
+          <span>Tip: Focus on core concepts rather than repeating filler phrases.</span>
+          <span><strong id="answerWordCount">0</strong> words · <strong id="answerCharCount">0</strong> chars</span>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+          <div class="d-flex gap-2">
+            {% if current_order > 1 %}
+              <button type="submit" name="action" value="prev" class="btn btn-pw-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Previous
+              </button>
+            {% endif %}
+            <button type="button" id="saveAnswerAjaxBtn" class="btn btn-pw-secondary">
+              <i class="bi bi-check2 me-1"></i>Save Answer
+            </button>
+          </div>
+
+          <div class="d-flex gap-2">
+            {% if current_order < total %}
+              <button type="submit" name="action" value="next" class="btn btn-pw-primary">
+                Save &amp; Next<i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            {% else %}
+              <button type="submit" name="action" value="review" class="btn btn-pw-primary">
+                Save &amp; Review<i class="bi bi-check2-square ms-1"></i>
+              </button>
+            {% endif %}
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/interview.js' %}"></script>
+{% endblock %}

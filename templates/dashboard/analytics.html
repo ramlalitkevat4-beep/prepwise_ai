@@ -1,0 +1,157 @@
+{% extends "base_app.html" %}
+
+{% block title %}Performance Analytics — PrepWise AI{% endblock %}
+{% block page_title %}Performance Analytics{% endblock %}
+
+{% block app_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h4 mb-1">Performance Analytics</h1>
+    <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+      Real-time statistics aggregated from your completed mock interview sessions.
+    </p>
+  </div>
+  <a href="{% url 'interviews:setup' %}" class="btn btn-pw-primary">Practice Weak Area</a>
+</div>
+
+{% if not analytics.has_data %}
+  <div class="pw-empty-state">
+    <div class="pw-empty-icon"><i class="bi bi-graph-up"></i></div>
+    <h2 class="h5 mb-2">Analytics will populate after your first interview</h2>
+    <p class="text-secondary mx-auto mb-3" style="max-width: 480px; font-size: 0.9rem;">
+      We never fabricate dashboard numbers. Run a 5-question practice interview to inspect your real trends, category strengths, and score distribution.
+    </p>
+    <a href="{% url 'interviews:setup' %}" class="btn btn-pw-primary px-4">Start Your First Interview</a>
+  </div>
+{% else %}
+  <div class="pw-kpi-strip mb-4">
+    <div class="pw-kpi-cell">
+      <div class="pw-kpi-label">Total Interviews</div>
+      <div class="pw-kpi-value">{{ analytics.total_interviews }}</div>
+    </div>
+    <div class="pw-kpi-cell">
+      <div class="pw-kpi-label">Overall Average</div>
+      <div class="pw-kpi-value">{{ analytics.average_score }}%</div>
+    </div>
+    <div class="pw-kpi-cell">
+      <div class="pw-kpi-label">Strongest Category</div>
+      <div class="pw-kpi-value" style="font-size: 1.05rem;">{{ analytics.strongest_category }}</div>
+    </div>
+    <div class="pw-kpi-cell">
+      <div class="pw-kpi-label">Weakest Category</div>
+      <div class="pw-kpi-value" style="font-size: 1.05rem;">{{ analytics.weakest_category }}</div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="pw-panel h-100">
+        <div class="pw-panel-header">
+          <h2 class="h6 mb-0">1. Interview Performance Over Time</h2>
+        </div>
+        <div class="pw-panel-body">
+          <div class="pw-chart-box"><canvas id="performanceOverTimeChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="pw-panel h-100">
+        <div class="pw-panel-header">
+          <h2 class="h6 mb-0">2. Category-Wise Average Score</h2>
+        </div>
+        <div class="pw-panel-body">
+          <div class="pw-chart-box"><canvas id="categoryPerformanceChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="pw-panel h-100">
+        <div class="pw-panel-header">
+          <h2 class="h6 mb-0">3. Answer Score Distribution</h2>
+        </div>
+        <div class="pw-panel-body">
+          <div class="pw-chart-box"><canvas id="scoreDistributionChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="pw-panel h-100">
+        <div class="pw-panel-header">
+          <h2 class="h6 mb-0">4. Skill &amp; Concept Coverage by Category</h2>
+        </div>
+        <div class="pw-panel-body">
+          <div class="pw-chart-box"><canvas id="skillStrengthsChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="pw-panel h-100">
+        <div class="pw-panel-header">
+          <h2 class="h6 mb-0">Category Breakdown</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="table pw-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Attempts</th>
+                <th>Avg Score</th>
+                <th>Concept Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in analytics.category_breakdown %}
+                <tr>
+                  <td class="fw-medium">{{ c.category }}</td>
+                  <td>{{ c.count }}</td>
+                  <td><span class="fw-semibold">{{ c.avg_score }}%</span></td>
+                  <td>{{ c.avg_concept }}%</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="pw-panel h-100">
+        <div class="pw-panel-header">
+          <h2 class="h6 mb-0">Concept Strengths &amp; Gaps</h2>
+        </div>
+        <div class="pw-panel-body">
+          <div class="mb-3">
+            <div class="fw-semibold small mb-2 text-success">Top Matched Concepts</div>
+            {% if analytics.top_matched_concepts %}
+              <div class="d-flex flex-wrap gap-1">
+                {% for name, cnt in analytics.top_matched_concepts %}
+                  <span class="pw-badge pw-badge-success">{{ name }} ({{ cnt }})</span>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-secondary small mb-0">None recorded yet.</p>
+            {% endif %}
+          </div>
+          <div>
+            <div class="fw-semibold small mb-2 text-danger">Frequently Missing Concepts</div>
+            {% if analytics.top_missing_concepts %}
+              <div class="d-flex flex-wrap gap-1">
+                {% for name, cnt in analytics.top_missing_concepts %}
+                  <span class="pw-badge pw-badge-warning">{{ name }} ({{ cnt }})</span>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-secondary small mb-0">No recurring missing concepts.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{{ analytics.chart_data|json_script:"pw-chart-data" }}
+{% endblock %}

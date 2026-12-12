@@ -1,0 +1,207 @@
+{% extends "base_app.html" %}
+
+{% block title %}Dashboard — PrepWise AI{% endblock %}
+{% block page_title %}Overview{% endblock %}
+
+{% block app_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h4 mb-1">Welcome back, {{ profile.display_name }}</h1>
+    <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+      Target Role: <span class="fw-semibold text-dark">{{ profile.target_role }}</span> ·
+      Experience: <span class="fw-semibold text-dark">{{ profile.experience_level }}</span>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'interviews:question_bank' %}" class="btn btn-pw-secondary">Browse Questions</a>
+    <a href="{% url 'interviews:setup' %}" class="btn btn-pw-primary">
+      <i class="bi bi-play-fill me-1"></i>Start Mock Interview
+    </a>
+  </div>
+</div>
+
+{% if analytics.in_progress_sessions %}
+  <div class="pw-panel mb-4" style="border-left: 3px solid var(--pw-warning);">
+    <div class="pw-panel-body py-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+      <div>
+        <span class="pw-badge pw-badge-warning me-2">In Progress</span>
+        <span class="fw-semibold" style="font-size: 0.9rem;">
+          {{ analytics.in_progress_sessions.0.job_role }} ({{ analytics.in_progress_sessions.0.category }})
+        </span>
+        <span class="text-secondary small ms-1">
+          · {{ analytics.in_progress_sessions.0.answered_count }} of {{ analytics.in_progress_sessions.0.total_questions }} answered
+        </span>
+      </div>
+      <a href="{% url 'interviews:workspace' analytics.in_progress_sessions.0.id %}" class="btn btn-sm btn-pw-primary">
+        Resume Session
+      </a>
+    </div>
+  </div>
+{% endif %}
+
+{% if not analytics.has_data %}
+  <div class="pw-empty-state mb-4">
+    <div class="pw-empty-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+    <h2 class="h5 mb-2">No completed mock interviews yet</h2>
+    <p class="text-secondary mx-auto mb-3" style="max-width: 480px; font-size: 0.9rem;">
+      Complete your first mock interview to unlock real NLP answer evaluations, concept coverage insights, and longitudinal Chart.js analytics.
+    </p>
+    <a href="{% url 'interviews:setup' %}" class="btn btn-pw-primary px-4">Start Your First Interview</a>
+  </div>
+{% else %}
+  <div class="pw-kpi-strip mb-4">
+    <div class="pw-kpi-cell">
+      <div class="pw-kpi-label">Mock Interviews</div>
+      <div class="pw-kpi-value">{{ analytics.total_interviews }}</div>
+      <div class="pw-kpi-sub">Completed sessions</div>
+    </div>
+    <div class="pw-kpi-cell">
+      <div class="pw-kpi-label">Average Score</div>
+      <div class="pw-kpi-value">{{ analytics.average_score }}%</div>
+      <div class="pw-kpi-sub">Best session: {{ analytics.best_score }}%</div>
+    </div>
+    <div class="pw-kpi-cell">
+      <div class="pw-kpi-label">Questions Practiced</div>
+      <div class="pw-kpi-value">{{ analytics.questions_practiced }}</div>
+      <div class="pw-kpi-sub">Evaluated responses</div>
+    </div>
+    <div class="pw-kpi-cell">
+      <div class="pw-kpi-label">Strongest / Weakest</div>
+      <div class="pw-kpi-value" style="font-size: 1.05rem;">{{ analytics.strongest_category }}</div>
+      <div class="pw-kpi-sub">Focus area: {{ analytics.weakest_category }}</div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="pw-panel h-100">
+        <div class="pw-panel-header">
+          <h2 class="h6 mb-0">Interview Score Trend</h2>
+          <a href="{% url 'interviews:analytics' %}" class="small fw-semibold">Full Analytics</a>
+        </div>
+        <div class="pw-panel-body">
+          <div class="pw-chart-box">
+            <canvas id="performanceOverTimeChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="pw-panel h-100">
+        <div class="pw-panel-header">
+          <h2 class="h6 mb-0">Category Averages</h2>
+        </div>
+        <div class="pw-panel-body">
+          {% for cat in analytics.category_breakdown %}
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="fw-medium">{{ cat.category }}</span>
+                <span class="fw-semibold">{{ cat.avg_score }}%</span>
+              </div>
+              <div class="pw-progress">
+                <div class="pw-progress-bar" style="width: {{ cat.avg_score }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="pw-panel h-100">
+      <div class="pw-panel-header">
+        <h2 class="h6 mb-0">Personalized Recommendations</h2>
+        <span class="pw-badge pw-badge-brand">{{ recommendations.recommended_difficulty }} Next</span>
+      </div>
+      <div class="pw-panel-body">
+        <p class="text-secondary small mb-3">{{ recommendations.difficulty_reason }}</p>
+
+        {% if recommendations.topics_to_revise %}
+          <div class="mb-3">
+            <div class="fw-semibold small mb-2">Topics to Revise (Frequently Missed)</div>
+            <div class="d-flex flex-wrap gap-1">
+              {% for item in recommendations.topics_to_revise %}
+                <span class="pw-badge pw-badge-warning">{{ item.topic }} ({{ item.miss_count }})</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if recommendations.skills_to_improve %}
+          <div class="mb-3">
+            <div class="fw-semibold small mb-2">Action Items</div>
+            <ul class="list-unstyled small text-secondary mb-0">
+              {% for tip in recommendations.skills_to_improve %}
+                <li class="mb-1"><i class="bi bi-arrow-right-short text-primary"></i>{{ tip }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <div class="fw-semibold small mb-2">Recommended Questions to Practice</div>
+        <div class="list-group list-group-flush border rounded">
+          {% for q in recommendations.recommended_questions %}
+            <a href="{% url 'interviews:question_detail' q.id %}" class="list-group-item list-group-item-action py-2 px-3">
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <span class="small fw-medium text-truncate">{{ q.question_text }}</span>
+                <span class="pw-badge pw-badge-neutral flex-shrink-0">{{ q.category }}</span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="pw-panel h-100">
+      <div class="pw-panel-header">
+        <h2 class="h6 mb-0">Recent Mock Sessions</h2>
+        <a href="{% url 'interviews:history' %}" class="small fw-semibold">View All</a>
+      </div>
+      {% if analytics.recent_sessions %}
+        <div class="table-responsive">
+          <table class="table pw-table">
+            <thead>
+              <tr>
+                <th>Role &amp; Track</th>
+                <th>Difficulty</th>
+                <th>Score</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in analytics.recent_sessions %}
+                <tr>
+                  <td>
+                    <div class="fw-medium">{{ s.job_role }}</div>
+                    <div class="text-secondary" style="font-size: 0.76rem;">{{ s.category }} · {{ s.completed_at|date:"d M Y" }}</div>
+                  </td>
+                  <td><span class="pw-badge pw-badge-neutral">{{ s.difficulty }}</span></td>
+                  <td>
+                    <span class="fw-semibold {% if s.overall_score >= 70 %}text-success{% elif s.overall_score >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                      {{ s.overall_score }}%
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <a href="{% url 'interviews:report' s.id %}" class="btn btn-sm btn-pw-secondary">Report</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="pw-panel-body text-secondary small">
+          Your completed interview sessions will appear here once submitted.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{{ analytics.chart_data|json_script:"pw-chart-data" }}
+{% endblock %}

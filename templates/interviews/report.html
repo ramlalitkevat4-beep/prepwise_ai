@@ -1,0 +1,195 @@
+{% extends "base_app.html" %}
+
+{% block title %}Evaluation Report — PrepWise AI{% endblock %}
+{% block page_title %}Interview Evaluation Report{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'interviews:history' %}" class="btn btn-pw-secondary btn-sm">History</a>
+  <a href="{% url 'interviews:setup' %}" class="btn btn-pw-primary btn-sm">Practice Again</a>
+{% endblock %}
+
+{% block app_content %}
+<div class="pw-panel mb-4">
+  <div class="pw-panel-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <span class="pw-badge pw-badge-brand">{{ session.job_role }}</span>
+        <span class="pw-badge pw-badge-neutral">{{ session.category }}</span>
+        <span class="pw-badge pw-badge-neutral">{{ session.difficulty }}</span>
+        <span class="pw-badge pw-badge-success">Evaluated</span>
+      </div>
+      <h1 class="h4 mb-1">Mock Interview Report</h1>
+      <div class="text-secondary small">
+        Completed on {{ session.completed_at|date:"d M Y, h:i A" }}
+      </div>
+    </div>
+
+    <div class="text-md-end">
+      <div class="text-secondary small">Overall Session Score</div>
+      <div class="fw-bold" style="font-size: 2rem; color: var(--pw-brand); line-height: 1.1;">
+        {{ session.overall_score }}%
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="alert alert-light border py-2 px-3 small text-secondary mb-4">
+  <i class="bi bi-info-circle me-1 text-primary"></i>
+  <strong>Evaluation Notice:</strong> Automated NLP scores (TF-IDF cosine similarity + concept coverage) provide approximate practice feedback and are not a professional hiring assessment.
+</div>
+
+<div class="pw-kpi-strip mb-4">
+  <div class="pw-kpi-cell">
+    <div class="pw-kpi-label">Total Questions</div>
+    <div class="pw-kpi-value">{{ session.total_questions }}</div>
+  </div>
+  <div class="pw-kpi-cell">
+    <div class="pw-kpi-label">Questions Answered</div>
+    <div class="pw-kpi-value">{{ answered_count }} / {{ session.total_questions }}</div>
+  </div>
+  <div class="pw-kpi-cell">
+    <div class="pw-kpi-label">Strongest Answer</div>
+    <div class="pw-kpi-value text-success">
+      {% if strongest_answer %}{{ strongest_answer.score }}%{% else %}0%{% endif %}
+    </div>
+    <div class="pw-kpi-sub">
+      {% if strongest_answer %}Q{{ strongest_answer.question_order }} · {{ strongest_answer.question.category }}{% endif %}
+    </div>
+  </div>
+  <div class="pw-kpi-cell">
+    <div class="pw-kpi-label">Weakest Answer</div>
+    <div class="pw-kpi-value text-danger">
+      {% if weakest_answer %}{{ weakest_answer.score }}%{% else %}0%{% endif %}
+    </div>
+    <div class="pw-kpi-sub">
+      {% if weakest_answer %}Q{{ weakest_answer.question_order }} · {{ weakest_answer.question.category }}{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="pw-panel h-100">
+      <div class="pw-panel-header">
+        <span class="fw-semibold small text-success">Concepts Covered Across Session</span>
+      </div>
+      <div class="pw-panel-body">
+        {% if all_matched %}
+          <div class="d-flex flex-wrap gap-1">
+            {% for concept in all_matched %}
+              <span class="pw-badge pw-badge-success"><i class="bi bi-check"></i>{{ concept }}</span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-secondary small mb-0">No expected concepts matched in this session.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="pw-panel h-100">
+      <div class="pw-panel-header">
+        <span class="fw-semibold small text-danger">Concepts to Review</span>
+      </div>
+      <div class="pw-panel-body">
+        {% if all_missing %}
+          <div class="d-flex flex-wrap gap-1">
+            {% for concept in all_missing %}
+              <span class="pw-badge pw-badge-warning"><i class="bi bi-exclamation-circle"></i>{{ concept }}</span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-secondary small mb-0">Great work — all expected concepts were addressed.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">Question-by-Question Breakdown</h2>
+
+{% for ans in answers %}
+  <div class="pw-panel mb-3">
+    <div class="pw-panel-header">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-semibold">Question {{ ans.question_order }}</span>
+        <span class="pw-badge pw-badge-neutral">{{ ans.question.category }}</span>
+        <span class="pw-badge pw-badge-neutral">{{ ans.question.difficulty }}</span>
+      </div>
+      <span class="pw-badge {% if ans.score >= 70 %}pw-badge-success{% elif ans.score >= 45 %}pw-badge-warning{% else %}pw-badge-danger{% endif %}">
+        Score: {{ ans.score }}%
+      </span>
+    </div>
+
+    <div class="pw-panel-body">
+      <h3 class="h6 fw-bold mb-3">{{ ans.question.question_text }}</h3>
+
+      <div class="row g-3 mb-3 small">
+        <div class="col-6 col-md-3">
+          <div class="text-secondary">Concept Coverage (40%)</div>
+          <div class="fw-semibold">{{ ans.concept_coverage }}%</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="text-secondary">TF-IDF Similarity (30%)</div>
+          <div class="fw-semibold">{{ ans.similarity_score }}%</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="text-secondary">Completeness (20%)</div>
+          <div class="fw-semibold">{{ ans.completeness_score }}%</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="text-secondary">Keyword Match (10%)</div>
+          <div class="fw-semibold">{{ ans.keyword_coverage }}%</div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded border mb-3" style="background-color: var(--pw-bg);">
+        <div class="fw-semibold small text-secondary mb-1">Your Answer</div>
+        <div style="font-size: 0.9rem; white-space: pre-line;">
+          {% if ans.user_answer %}{{ ans.user_answer }}{% else %}<em>No answer submitted.</em>{% endif %}
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="fw-semibold small mb-1 text-success">Matching Concepts</div>
+          {% if ans.matched_concepts %}
+            <div class="d-flex flex-wrap gap-1">
+              {% for c in ans.matched_concepts %}
+                <span class="pw-badge pw-badge-success">{{ c }}</span>
+              {% endfor %}
+            </div>
+          {% else %}
+            <span class="text-secondary small">None matched</span>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <div class="fw-semibold small mb-1 text-danger">Missing Concepts</div>
+          {% if ans.missing_concepts %}
+            <div class="d-flex flex-wrap gap-1">
+              {% for c in ans.missing_concepts %}
+                <span class="pw-badge pw-badge-warning">{{ c }}</span>
+              {% endfor %}
+            </div>
+          {% else %}
+            <span class="text-secondary small">All expected concepts covered</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mb-3 small">
+        <div class="mb-1"><strong class="text-dark">Strengths:</strong> <span class="text-secondary">{{ ans.strengths }}</span></div>
+        <div><strong class="text-dark">Improvement Feedback:</strong> <span class="text-secondary">{{ ans.feedback }}</span></div>
+      </div>
+
+      {% if ans.question.reference_answer %}
+        <div class="p-3 rounded border" style="background-color: #F8FAFF;">
+          <div class="fw-semibold small text-primary mb-1">Reference Answer</div>
+          <div class="small text-secondary">{{ ans.question.reference_answer }}</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

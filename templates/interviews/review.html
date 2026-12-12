@@ -1,0 +1,88 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Review Interview — PrepWise AI{% endblock %}
+{% block page_title %}Pre-Submission Review{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'interviews:workspace' session.id %}?q=1" class="btn btn-pw-secondary btn-sm">
+    Back to Workspace
+  </a>
+{% endblock %}
+
+{% block app_content %}
+<div class="pw-panel mb-4">
+  <div class="pw-panel-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h1 class="h5 mb-1">Review Your Answers Before Submitting</h1>
+      <p class="text-secondary small mb-0">
+        {{ session.job_role }} · {{ session.category }} · {{ session.difficulty }} ·
+        <strong class="text-dark">{{ answered_count }}</strong> of <strong class="text-dark">{{ session.total_questions }}</strong> answered
+      </p>
+    </div>
+
+    <form id="finalSubmitForm" method="post" action="{% url 'interviews:submit' session.id %}">
+      {% csrf_token %}
+      <button id="finalSubmitBtn" type="submit" class="btn btn-pw-primary px-4">
+        <i class="bi bi-send-check me-1"></i>Submit Interview for Evaluation
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if unanswered_count > 0 %}
+  <div class="alert alert-warning py-2 px-3 small mb-4">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    You have <strong>{{ unanswered_count }}</strong> unanswered question(s). Unanswered questions will receive a score of 0%. You can click Edit on any row below before submitting.
+  </div>
+{% endif %}
+
+<div class="pw-panel">
+  <div class="table-responsive">
+    <table class="table pw-table">
+      <thead>
+        <tr>
+          <th style="width: 60px;">#</th>
+          <th>Question</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Answer Preview</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ans in answers %}
+          <tr>
+            <td class="fw-semibold">Q{{ ans.question_order }}</td>
+            <td style="max-width: 340px;">{{ ans.question.question_text }}</td>
+            <td><span class="pw-badge pw-badge-neutral">{{ ans.question.category }}</span></td>
+            <td>
+              {% if ans.user_answer %}
+                <span class="pw-badge pw-badge-success">Answered</span>
+              {% else %}
+                <span class="pw-badge pw-badge-warning">Unanswered</span>
+              {% endif %}
+            </td>
+            <td class="text-secondary small" style="max-width: 280px;">
+              {% if ans.user_answer %}
+                {{ ans.user_answer|truncatechars:90 }}
+              {% else %}
+                <em>No response entered</em>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'interviews:workspace' session.id %}?q={{ ans.question_order }}" class="btn btn-sm btn-pw-secondary">
+                Edit
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/interview.js' %}"></script>
+{% endblock %}

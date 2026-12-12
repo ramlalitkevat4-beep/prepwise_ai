@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Personalize Your Plan — PrepWise AI{% endblock %}
+
+{% block body %}
+<nav class="navbar pw-public-nav">
+  <div class="container">
+    <span class="navbar-brand pw-brand-mark">
+      <span class="pw-brand-icon"><i class="bi bi-layers"></i></span>
+      <span>PrepWise AI</span>
+    </span>
+    <span class="pw-badge pw-badge-brand">Step 1 of 1 · Onboarding</span>
+  </div>
+</nav>
+
+<div class="pw-auth-wrapper">
+  <div class="container">
+    <div class="pw-auth-panel pw-onboarding-panel">
+      <div class="mb-4">
+        <div class="pw-section-label">Candidate Setup</div>
+        <h1 class="h4 mb-1">Tailor your interview preparation</h1>
+        <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+          These preferences help PrepWise AI select relevant questions and build personalized practice recommendations.
+        </p>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ form.full_name.id_for_label }}" class="form-label">Full name</label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}
+              <div class="text-danger small mt-1">{{ form.full_name.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.target_role.id_for_label }}" class="form-label">Target job role</label>
+            {{ form.target_role }}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.experience_level.id_for_label }}" class="form-label">Experience level</label>
+            {{ form.experience_level }}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.preferred_category.id_for_label }}" class="form-label">Preferred interview category</label>
+            {{ form.preferred_category }}
+          </div>
+
+          <div class="col-12">
+            <label for="{{ form.skills.id_for_label }}" class="form-label">Key skills (comma-separated)</label>
+            {{ form.skills }}
+            <div class="form-text">Example: Python, Django, SQL, Data Structures, REST APIs</div>
+          </div>
+
+          <div class="col-12">
+            <label for="{{ form.preparation_goals.id_for_label }}" class="form-label">Preparation goals</label>
+            {{ form.preparation_goals }}
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+          <a href="{% url 'interviews:dashboard' %}" class="text-secondary small">Skip for now</a>
+          <button type="submit" class="btn btn-pw-primary px-4">Save &amp; Continue to Dashboard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

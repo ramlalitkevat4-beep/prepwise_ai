@@ -1,0 +1,128 @@
+{% extends "base_app.html" %}
+
+{% block title %}Question Bank — PrepWise AI{% endblock %}
+{% block page_title %}Interview Question Bank{% endblock %}
+
+{% block app_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h4 mb-1">Question Bank</h1>
+    <p class="text-secondary mb-0" style="font-size: 0.88rem;">
+      Explore {{ total_matching }} structured technical, HR, and behavioral questions with expected concepts.
+    </p>
+  </div>
+  <a href="{% url 'interviews:setup' %}" class="btn btn-pw-primary">Start Practice Session</a>
+</div>
+
+<div class="pw-panel mb-4">
+  <div class="pw-panel-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Search</label>
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Keyword or topic...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Category</label>
+        <select name="category" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Difficulty</label>
+        <select name="difficulty" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for d in difficulties %}
+            <option value="{{ d }}" {% if filters.difficulty == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Primary Role</label>
+        <select name="job_role" class="form-select form-select-sm">
+          <option value="">All Roles</option>
+          {% for r in roles %}
+            <option value="{{ r }}" {% if filters.job_role == r %}selected{% endif %}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-pw-primary btn-sm flex-fill">Apply</button>
+        <a href="{% url 'interviews:question_bank' %}" class="btn btn-pw-secondary btn-sm">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if page_obj.object_list %}
+  <div class="row g-3">
+    {% for question in page_obj %}
+      <div class="col-md-6">
+        <div class="pw-panel h-100">
+          <div class="pw-panel-body d-flex flex-column h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <div class="d-flex gap-1">
+                <span class="pw-badge pw-badge-brand">{{ question.category }}</span>
+                <span class="pw-badge {% if question.difficulty == 'Easy' %}pw-badge-success{% elif question.difficulty == 'Medium' %}pw-badge-warning{% else %}pw-badge-danger{% endif %}">
+                  {{ question.difficulty }}
+                </span>
+              </div>
+              <span class="text-secondary" style="font-size: 0.75rem;">{{ question.job_role }}</span>
+            </div>
+
+            <h2 class="h6 fw-semibold mb-2" style="line-height: 1.45;">
+              <a href="{% url 'interviews:question_detail' question.id %}" class="text-dark">
+                {{ question.question_text }}
+              </a>
+            </h2>
+
+            <div class="d-flex flex-wrap gap-1 mb-3 mt-auto">
+              {% for concept in question.expected_concepts|slice:":3" %}
+                <span class="pw-badge pw-badge-neutral">{{ concept }}</span>
+              {% endfor %}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+              <a href="{% url 'interviews:question_detail' question.id %}" class="small fw-semibold">
+                View Concepts &amp; Answer
+              </a>
+              <a href="{% url 'interviews:setup' %}?category={{ question.category|urlencode }}" class="btn btn-sm btn-pw-secondary">
+                Practice Track
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <nav class="mt-4" aria-label="Question Bank Pagination">
+      <ul class="pagination pagination-sm justify-content-end mb-0">
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&category={{ filters.category }}&difficulty={{ filters.difficulty }}&job_role={{ filters.job_role }}">Previous</a>
+          </li>
+        {% endif %}
+        <li class="page-item disabled">
+          <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&category={{ filters.category }}&difficulty={{ filters.difficulty }}&job_role={{ filters.job_role }}">Next</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="pw-empty-state">
+    <div class="pw-empty-icon"><i class="bi bi-search"></i></div>
+    <h2 class="h5 mb-2">No questions matched your search</h2>
+    <p class="text-secondary small mb-3">Reset the filters to view all available questions.</p>
+    <a href="{% url 'interviews:question_bank' %}" class="btn btn-pw-secondary">Reset Filters</a>
+  </div>
+{% endif %}
+{% endblock %}
